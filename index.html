@@ -9,7 +9,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <!-- FontAwesome Icons CDN -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<!-- html2canvas for Capturing Exact Slip Image for WhatsApp -->
+<!-- html2canvas for Capturing Exact Slip Image -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!-- Google Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -350,7 +350,7 @@ body {
   </div>
 </div>
 
-<!-- Printable / WhatsApp Customer Receipt / Bill Slip Modal -->
+<!-- Customer Receipt / Bill Slip Modal -->
 <div id="receiptModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
   <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden my-8">
     <div class="bg-slate-800 px-5 py-3.5 flex items-center justify-between text-white no-print">
@@ -365,8 +365,32 @@ body {
 
     <div id="receiptPrintArea" class="p-6 bg-white text-slate-800 space-y-4">
       <div class="text-center border-b border-dashed border-slate-300 pb-4">
-        <div class="bg-black rounded-xl p-2 inline-flex items-center justify-center h-14 w-36 mx-auto mb-2">
-          <img id="receiptLogoImg" src="logo.jpg" alt="Ebone Logo" onerror="this.style.display='none'" class="h-full w-full object-contain">
+        <div class="bg-black rounded-xl p-2 inline-flex items-center justify-center h-16 w-40 mx-auto mb-2 overflow-hidden">
+          <img id="receiptLogoImg" src="logo.jpg" alt="Ebone Logo" onerror="handleReceiptLogoError(this)" class="h-full w-full object-contain">
+          <!-- Built-in SVG Ebone Logo Fallback -->
+          <svg id="receiptLogoSvg" class="hidden h-full w-full" viewBox="0 0 220 75" xmlns="http://www.w3.org/2000/svg">
+            <rect width="220" height="75" fill="#000000"/>
+            <g stroke="#0e7490" stroke-width="1.2" fill="none" opacity="0.85">
+              <circle cx="48" cy="36" r="24"/>
+              <ellipse cx="48" cy="36" rx="12" ry="24"/>
+              <ellipse cx="48" cy="36" rx="24" ry="10"/>
+              <line x1="24" y1="36" x2="72" y2="36"/>
+              <line x1="48" y1="12" x2="48" y2="60"/>
+            </g>
+            <text x="34" y="45" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="34" letter-spacing="-1">eb</text>
+            <circle cx="94" cy="34" r="12" fill="url(#eboneBlueGrad)"/>
+            <path d="M83 31 Q94 25 105 31" stroke="#7dd3fc" stroke-width="1.5" fill="none"/>
+            <path d="M84 38 Q94 43 104 38" stroke="#38bdf8" stroke-width="1.5" fill="none"/>
+            <text x="109" y="45" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="34" letter-spacing="-1">ne</text>
+            <text x="110" y="61" text-anchor="middle" fill="#e2e8f0" font-family="Georgia, serif" font-style="italic" font-size="10">Digitalize Your World</text>
+            <defs>
+              <radialGradient id="eboneBlueGrad" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="60%" stop-color="#0284c7"/>
+                <stop offset="100%" stop-color="#1e3a8a"/>
+              </radialGradient>
+            </defs>
+          </svg>
         </div>
         <h2 class="text-lg font-extrabold text-slate-900">Ebone Internet Service</h2>
         <p class="text-xs font-semibold text-blue-700">Larkana Branch (Gajanpur & OPF Colony)</p>
@@ -405,7 +429,7 @@ body {
         </div>
         <div class="flex justify-between">
           <span class="text-slate-500 text-xs">Due/Next Date:</span>
-          <span id="recDueDate" class="font-medium text-slate-700">--</span>
+          <span id="recDueDate" class="font-bold text-rose-600">--</span>
         </div>
       </div>
 
@@ -429,7 +453,7 @@ body {
       <button type="button" onclick="closeReceiptModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-white text-sm font-medium cursor-pointer">
         Close
       </button>
-      <button type="button" id="whatsappSlipBtn" onclick="sendSlipToWhatsApp()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center gap-2 cursor-pointer">
+      <button type="button" id="whatsappSlipBtn" onclick="shareSlipImageToWhatsApp()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center gap-2 cursor-pointer">
         <i class="fa-brands fa-whatsapp text-base"></i>
         <span>WhatsApp</span>
       </button>
@@ -567,13 +591,76 @@ function setCloudSyncState(state) {
   }
 }
 
-function initLogo() {
+// Convert an image URL or loaded <img> element to Base64 Data URL so html2canvas NEVER renders a blank box
+function loadImageAsDataURL(srcUrl, existingImgEl = null) {
+  return new Promise((resolve) => {
+    // 1. If already a data URL, return immediately
+    if (srcUrl && srcUrl.startsWith('data:')) {
+      resolve(srcUrl);
+      return;
+    }
+
+    // 2. If the <img> on page is already loaded, try drawing it directly first
+    if (existingImgEl && existingImgEl.complete && existingImgEl.naturalWidth > 0) {
+      try {
+        const c = document.createElement('canvas');
+        c.width = existingImgEl.naturalWidth;
+        c.height = existingImgEl.naturalHeight;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(existingImgEl, 0, 0);
+        const dataUrl = c.toDataURL('image/png');
+        if (dataUrl && dataUrl.length > 100) {
+          resolve(dataUrl);
+          return;
+        }
+      } catch (e) {
+        // Fallback to fetch below
+      }
+    }
+
+    // 3. Fetch image as Blob -> FileReader Data URL (works cleanly on localhost & GitHub Pages!)
+    if (!srcUrl) {
+      resolve(null);
+      return;
+    }
+    fetch(srcUrl)
+      .then(res => {
+        if (!res.ok) throw new Error('Image fetch failed');
+        return res.blob();
+      })
+      .then(blob => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(blob);
+      })
+      .catch(() => resolve(null));
+  });
+}
+
+async function initLogo() {
   const savedCustomLogo = localStorage.getItem(LOGO_STORAGE_KEY);
   const headerImg = document.getElementById('headerLogoImg');
   const receiptImg = document.getElementById('receiptLogoImg');
+  const receiptSvg = document.getElementById('receiptLogoSvg');
+
   if (savedCustomLogo) {
     headerImg.src = savedCustomLogo;
-    if (receiptImg) receiptImg.src = savedCustomLogo;
+    if (receiptImg) {
+      receiptImg.src = savedCustomLogo;
+      receiptImg.classList.remove('hidden');
+    }
+    if (receiptSvg) receiptSvg.classList.add('hidden');
+  } else {
+    const dataUrl = await loadImageAsDataURL('logo.jpg', headerImg);
+    if (dataUrl && receiptImg) {
+      receiptImg.src = dataUrl;
+      receiptImg.classList.remove('hidden');
+      if (receiptSvg) receiptSvg.classList.add('hidden');
+    } else {
+      if (receiptImg) receiptImg.classList.add('hidden');
+      if (receiptSvg) receiptSvg.classList.remove('hidden');
+    }
   }
 }
 
@@ -583,6 +670,14 @@ function handleLogoError(imgEl) {
   if (fallback) {
     fallback.classList.remove('hidden');
     fallback.classList.add('flex');
+  }
+}
+
+function handleReceiptLogoError(imgEl) {
+  imgEl.classList.add('hidden');
+  const svgEl = document.getElementById('receiptLogoSvg');
+  if (svgEl) {
+    svgEl.classList.remove('hidden');
   }
 }
 
@@ -599,12 +694,16 @@ function uploadCustomLogo(event) {
     }
     const headerImg = document.getElementById('headerLogoImg');
     const receiptImg = document.getElementById('receiptLogoImg');
+    const receiptSvg = document.getElementById('receiptLogoSvg');
     const fallback = document.getElementById('fallbackLogoIcon');
     headerImg.src = dataUrl;
     headerImg.classList.remove('hidden');
     if (receiptImg) {
       receiptImg.src = dataUrl;
-      receiptImg.style.display = 'block';
+      receiptImg.classList.remove('hidden');
+    }
+    if (receiptSvg) {
+      receiptSvg.classList.add('hidden');
     }
     if (fallback) {
       fallback.classList.add('hidden');
@@ -810,8 +909,8 @@ function renderCustomers() {
         <div class="text-sm font-bold text-emerald-700">Rs. ${Number(cust.fee).toLocaleString()}</div>
         <div class="text-xs text-slate-500 mt-0.5"><span class="text-slate-400">Paid:</span> ${cust.connDate || 'N/A'}</div>
       </td>
-      <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">
-        <div><span class="text-slate-400">Next:</span> <span class="font-medium">${displayNextDate}</span></div>
+      <td class="py-3.5 px-4 text-xs whitespace-nowrap">
+        <div><span class="text-slate-400">Next:</span> <span class="font-bold text-rose-600">${displayNextDate}</span></div>
       </td>
       <td class="py-3.5 px-4 whitespace-nowrap">
         <button type="button" onclick="toggleStatus('${cust.id}')" title="Click to toggle Paid / Unpaid" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border cursor-pointer hover:opacity-80 transition ${statusBadgeClass}">
@@ -821,10 +920,10 @@ function renderCustomers() {
       </td>
       <td class="py-3.5 px-4 text-right whitespace-nowrap">
         <div class="inline-flex items-center gap-1.5">
-          <button type="button" onclick="openReceiptModal('${cust.id}')" title="View / WhatsApp Bill Slip" class="p-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-700 hover:text-white transition cursor-pointer">
+          <button type="button" onclick="openReceiptModal('${cust.id}')" title="View / Share Bill Slip" class="p-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-700 hover:text-white transition cursor-pointer">
             <i class="fa-solid fa-receipt"></i>
           </button>
-          <button type="button" onclick="sendWhatsAppReminder('${cust.id}')" title="Send WhatsApp Fee Reminder" class="p-2 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition cursor-pointer">
+          <button type="button" onclick="sendWhatsAppReminder('${cust.id}')" title="Send WhatsApp Bill Slip" class="p-2 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition cursor-pointer">
             <i class="fa-brands fa-whatsapp text-base"></i>
           </button>
           <button type="button" onclick="editCustomer('${cust.id}')" title="Edit Customer" class="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition cursor-pointer">
@@ -974,7 +1073,7 @@ function editCustomer(id) {
   openCustomerModal(true);
 }
 
-function openReceiptModal(id) {
+async function openReceiptModal(id) {
   const cust = customers.find(c => c.id === id);
   if (!cust) return;
 
@@ -998,6 +1097,28 @@ function openReceiptModal(id) {
     badge.className = 'px-3.5 py-1.5 rounded-lg font-extrabold text-sm uppercase tracking-wider border-2 border-emerald-600 text-emerald-700 bg-emerald-50';
   } else {
     badge.className = 'px-3.5 py-1.5 rounded-lg font-extrabold text-sm uppercase tracking-wider border-2 border-rose-600 text-rose-700 bg-rose-50';
+  }
+
+  // Ensure the Ebone logo inside the receipt is ready as Base64 Data URL
+  const receiptImg = document.getElementById('receiptLogoImg');
+  const receiptSvg = document.getElementById('receiptLogoSvg');
+  const headerImg = document.getElementById('headerLogoImg');
+  const savedCustomLogo = localStorage.getItem(LOGO_STORAGE_KEY);
+
+  if (savedCustomLogo) {
+    receiptImg.src = savedCustomLogo;
+    receiptImg.classList.remove('hidden');
+    receiptSvg.classList.add('hidden');
+  } else {
+    const dataUrl = await loadImageAsDataURL('logo.jpg', headerImg);
+    if (dataUrl) {
+      receiptImg.src = dataUrl;
+      receiptImg.classList.remove('hidden');
+      receiptSvg.classList.add('hidden');
+    } else {
+      receiptImg.classList.add('hidden');
+      receiptSvg.classList.remove('hidden');
+    }
   }
 
   const modal = document.getElementById('receiptModal');
@@ -1047,66 +1168,100 @@ function buildFormattedSlipText(cust) {
     `_Created by Sharifuddin_`;
 }
 
-// Share exact visual Slip Image (or fallback to exact formatted slip on WhatsApp)
-async function sendSlipToWhatsApp() {
+// Open Android/iOS Native Share Sheet with the Exact Receipt Slip Image (Guarantees Ebone Logo + Red Next Due Date render in shared image!)
+async function shareSlipImageToWhatsApp() {
   const cust = customers.find(c => c.id === currentReceiptCustomerId);
   if (!cust) return;
 
   const btn = document.getElementById('whatsappSlipBtn');
   const originalHTML = btn.innerHTML;
   btn.disabled = true;
-  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Preparing...</span>';
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Sharing...</span>';
 
   const slipElement = document.getElementById('receiptPrintArea');
-  const cleanPhone = formatCleanPhone(cust.phone);
-  const slipText = buildFormattedSlipText(cust);
+  const fileName = `Ebone_Slip_${cust.userId || cust.id}.png`;
 
   try {
-    if (typeof html2canvas !== 'undefined') {
-      const canvas = await html2canvas(slipElement, {
-        scale: 2,
-        backgroundColor: '#ffffff',
-        useCORS: true,
-        allowTaint: true
-      });
+    if (typeof html2canvas === 'undefined') {
+      throw new Error('html2canvas library not loaded');
+    }
 
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-      const fileName = `Ebone_Slip_${cust.userId || cust.id}.png`;
-      const file = new File([blob], fileName, { type: 'image/png' });
+    // Force convert logo.jpg to Base64 Data URL right before html2canvas runs
+    const receiptImg = document.getElementById('receiptLogoImg');
+    const receiptSvg = document.getElementById('receiptLogoSvg');
+    const headerImg = document.getElementById('headerLogoImg');
+    const savedCustomLogo = localStorage.getItem(LOGO_STORAGE_KEY);
 
-      // Check if Mobile Browser supports direct image file sharing (Android Chrome / iOS Safari)
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: 'Ebone Internet Service - Bill Receipt',
-          text: slipText
-        });
-        showToast('Slip shared successfully!');
-        btn.disabled = false;
-        btn.innerHTML = originalHTML;
-        return;
-      } else {
-        // Desktop fallback: Download the exact slip image + open WhatsApp chat
-        const imgUrl = URL.createObjectURL(blob);
-        const dlLink = document.createElement('a');
-        dlLink.href = imgUrl;
-        dlLink.download = fileName;
-        document.body.appendChild(dlLink);
-        dlLink.click();
-        document.body.removeChild(dlLink);
-        URL.revokeObjectURL(imgUrl);
+    let logoDataUrl = savedCustomLogo || await loadImageAsDataURL('logo.jpg', headerImg);
+    if (logoDataUrl && receiptImg) {
+      receiptImg.src = logoDataUrl;
+      receiptImg.classList.remove('hidden');
+      if (receiptSvg) receiptSvg.classList.add('hidden');
+      // Wait for image decode so canvas captures it 100%
+      if (receiptImg.decode) {
+        try { await receiptImg.decode(); } catch (e) {}
       }
+    } else {
+      if (receiptImg) receiptImg.classList.add('hidden');
+      if (receiptSvg) receiptSvg.classList.remove('hidden');
+    }
+
+    const canvas = await html2canvas(slipElement, {
+      scale: 2,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      allowTaint: false,
+      onclone: function(clonedDoc) {
+        const clonedImg = clonedDoc.getElementById('receiptLogoImg');
+        const clonedSvg = clonedDoc.getElementById('receiptLogoSvg');
+        if (logoDataUrl && clonedImg) {
+          clonedImg.src = logoDataUrl;
+          clonedImg.style.display = 'block';
+          clonedImg.classList.remove('hidden');
+          if (clonedSvg) clonedSvg.style.display = 'none';
+        } else if (clonedSvg) {
+          if (clonedImg) clonedImg.style.display = 'none';
+          clonedSvg.style.display = 'block';
+          clonedSvg.classList.remove('hidden');
+        }
+      }
+    });
+
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    const file = new File([blob], fileName, { type: 'image/png' });
+
+    // Trigger Mobile Native Share Sheet (allows selecting WhatsApp, then picking the customer number)
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: `Ebone Slip - ${cust.name}`
+      });
+      showToast('Slip shared!');
+    } else if (navigator.share) {
+      await navigator.share({
+        title: `Ebone Slip - ${cust.name}`,
+        text: buildFormattedSlipText(cust)
+      });
+    } else {
+      const imgUrl = URL.createObjectURL(blob);
+      const dlLink = document.createElement('a');
+      dlLink.href = imgUrl;
+      dlLink.download = fileName;
+      document.body.appendChild(dlLink);
+      dlLink.click();
+      document.body.removeChild(dlLink);
+      URL.revokeObjectURL(imgUrl);
+      showToast('Slip image downloaded! Attach it in WhatsApp.');
     }
   } catch (err) {
-    console.warn('Image share cancelled or unsupported, opening WhatsApp text:', err);
+    if (err.name !== 'AbortError') {
+      console.warn('Share error:', err);
+      showToast('Could not open share menu. Try again.', 'error');
+    }
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = originalHTML;
   }
-
-  // Open WhatsApp directly to customer's number with the exact slip details
-  const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(slipText)}`;
-  window.open(whatsappUrl, '_blank');
-
-  btn.disabled = false;
-  btn.innerHTML = originalHTML;
 }
 
 async function toggleStatus(id) {
