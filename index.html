@@ -68,18 +68,13 @@ body {
               <span class="text-[10px] font-bold tracking-wider uppercase text-white mt-0.5">EBONE</span>
             </div>
           </div>
-          <label title="Change Logo Image" class="absolute -bottom-1.5 -right-1.5 bg-blue-600 hover:bg-blue-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-[10px] shadow cursor-pointer border border-slate-900 transition">
-            <i class="fa-solid fa-camera"></i>
-            <input type="file" accept="image/*" class="hidden" onchange="uploadCustomLogo(event)">
-          </label>
         </div>
 
         <div>
           <h1 class="text-lg sm:text-2xl font-bold tracking-tight flex flex-wrap items-center gap-2">
             <span>Ebone Internet Service</span>
-            <span class="text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 px-2.5 py-0.5 rounded-full">Larkana</span>
             <!-- Cloud Sync Status Badge -->
-            <span id="cloudSyncBadge" class="text-[11px] font-medium bg-amber-500/20 text-amber-200 border border-amber-400/30 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5">
+            <span id="cloudSyncBadge" class="hidden text-[11px] font-medium bg-amber-500/20 text-amber-200 border border-amber-400/30 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5">
               <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
               <span id="cloudSyncText">Syncing...</span>
             </span>
@@ -572,15 +567,15 @@ function setCloudSyncState(state) {
   if (!badge || !dot || !text) return;
 
   if (state === 'live') {
-    badge.className = 'text-[11px] font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5';
+    badge.className = 'hidden text-[11px] font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5';
     dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
     text.textContent = 'Firebase Live';
   } else if (state === 'syncing') {
-    badge.className = 'text-[11px] font-medium bg-amber-500/20 text-amber-200 border border-amber-400/30 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5';
+    badge.className = 'hidden text-[11px] font-medium bg-amber-500/20 text-amber-200 border border-amber-400/30 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5';
     dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
     text.textContent = 'Syncing...';
   } else {
-    badge.className = 'text-[11px] font-medium bg-rose-500/20 text-rose-200 border border-rose-400/30 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5';
+    badge.className = 'hidden text-[11px] font-medium bg-rose-500/20 text-rose-200 border border-rose-400/30 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5';
     dot.className = 'w-2 h-2 rounded-full bg-rose-400';
     text.textContent = 'Local Mode';
   }
