@@ -1284,7 +1284,7 @@ function sendWhatsAppReminder(id) {
   if (cust.status === 'Unpaid') {
     slipText += `You have previous balance Rs. ${Number(cust.fee).toLocaleString()}, and\n`;
   }
-  slipText += `Your Package will expire on ${fmtDate(nextDateVal)}`;
+  slipText += `Your Package will expire on ${fmtDate(nextDateVal)}\n\nEBONE NETWORK LARKANA`;
   const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(slipText)}`;
   window.open(whatsappUrl, '_blank');
 }
