@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Ebone Internet Service - Larkana | Customer Management</title>
+
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+
+<!-- Tailwind CSS CDN -->
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- FontAwesome Icons CDN -->
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Google Fonts -->
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+body {
+
+font-family: 'Inter', sans-serif;
+
+background-color: #f1f5f9;
+
+}
+
+::-webkit-scrollbar {
+
+width: 6px;
+
+height: 6px;
+
+}
+
+::-webkit-scrollbar-track {
+
+background: #f1f5f9;
+
+}
+
+::-webkit-scrollbar-thumb {
+
+background: #cbd5e1;
+
+border-radius: 4px;
+
+}
+
+@media print {
+
+body * {
+
+visibility: hidden;
+
+}
+
+#receiptPrintArea, #receiptPrintArea * {
+
+visibility: visible;
+
+}
+
+#receiptPrintArea {
+
+position: absolute;
+
+left: 0;
+
+top: 0;
+
+width: 100%;
+
+box-shadow: none !important;
+
+border: none !important;
+
+}
+
+.no-print {
+
+display: none !important;
+
+}
+
+}
+
+</style>
+
+</head>
+
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+​<!-- Top Navigation Header -->
+
+<header class="bg-gradient-to-r from-slate-950 via-blue-950 to-indigo-950 text-white shadow-lg sticky top-0 z-30 border-b border-white/10">
+
+<div class="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3.5">
+
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+
+<div class="flex items-center space-x-3.5">
+
+<!-- Brand Logo Container -->
+
+<div class="relative group shrink-0">
+
+<div class="bg-black rounded-xl p-1.5 border border-white/20 shadow-md flex items-center justify-center h-14 w-28 sm:w-32 overflow-hidden">
+
+<img id="headerLogoImg" src="logo.jpg" alt="Ebone Network Logo"
+
+onerror="handleLogoError(this)"
+
+class="h-full w-full object-contain rounded-lg">
+
+<div id="fallbackLogoIcon" class="hidden flex-col items-center justify-center text-cyan-300">
+
+<i class="fa-solid fa-globe text-xl"></i>
+
+<span class="text-[10px] font-bold tracking-wider uppercase text-white mt-0.5">EBONE</span>
+
+</div>
+
+</div>
+
+<label title="Change Logo Image" class="absolute -bottom-1.5 -right-1.5 bg-blue-600 hover:bg-blue-500 text-white w-6 h-6 rounded-full flex items-center justify-center text-[10px] shadow cursor-pointer border border-slate-900 transition">
+
+<i class="fa-solid fa-camera"></i>
+
+<input type="file" accept="image/*" class="hidden" onchange="uploadCustomLogo(event)">
+
+</label>
+
+</div>
+
+<div>
+
+<h1 class="text-lg sm:text-2xl font-bold tracking-tight flex flex-wrap items-center gap-2">
+
+<span>Ebone Internet Service</span>
+
+<span class="text-xs font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 px-2.5 py-0.5 rounded-full">Larkana</span>
+
+<!-- Cloud Sync Status Badge -->
+
+<span id="cloudSyncBadge" class="text-[11px] font-medium bg-amber-500/20 text-amber-200 border border-amber-400/30 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5">
+
+<span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+
+<span id="cloudSyncText">Syncing...</span>
+
+</span>
+
+</h1>
+
+<p class="text-xs sm:text-sm text-blue-200/90">Customer Billing & Subscriber Management System</p>
+
+</div>
+
+</div>
+
+​<!-- Action Toolbar -->
+
+<div class="flex flex-wrap items-center gap-2">
+
+<button type="button" onclick="openCustomerModal(false)" class="bg-emerald-500 hover:bg-emerald-600 text-white font-medium px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-2 text-sm cursor-pointer">
+
+<i class="fa-solid fa-user-plus"></i>
+
+<span>Add Customer</span>
+
+</button>
+
+<button type="button" onclick="exportCSV()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium px-3 py-2 rounded-xl transition flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer" title="Download Excel/CSV">
+
+<i class="fa-solid fa-file-excel text-emerald-300"></i>
+
+<span>CSV</span>
+
+</button>
+
+<button type="button" onclick="exportJSON()" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium px-3 py-2 rounded-xl transition flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer" title="Backup Data">
+
+<i class="fa-solid fa-download text-blue-200"></i>
+
+<span>Backup</span>
+
+</button>
+
+<label class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-medium px-3 py-2 rounded-xl transition flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer" title="Restore JSON Backup">
+
+<i class="fa-solid fa-upload text-amber-300"></i>
+
+<span>Restore</span>
+
+<input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importJSON(event)">
+
+</label>
+
+<button type="button" onclick="confirmMonthlyReset()" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 font-medium px-3 py-2 rounded-xl transition flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer" title="Mark all customers Unpaid for new month">
+
+<i class="fa-solid fa-rotate"></i>
+
+<span class="hidden sm:inline">New Month</span>
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</header>
+
+​<!-- Main Dashboard Container -->
+
+<main class="w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 flex-grow space-y-5">
+
+​<!-- Summary Statistics Cards -->
+
+<section class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+<div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex items-center justify-between">
+
+<div>
+
+<p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Customers</p>
+
+<h3 id="statTotalCustomers" class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">0</h3>
+
+<p class="text-xs text-slate-400 mt-1">کل صارفین</p>
+
+</div>
+
+<div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+
+<i class="fa-solid fa-users"></i>
+
+</div>
+
+</div>
+
+​<div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex items-center justify-between">
+
+<div>
+
+<p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Paid Subscribers</p>
+
+<h3 id="statPaidCount" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</h3>
+
+<p class="text-xs text-slate-400 mt-1">وصول شدہ صارفین</p>
+
+</div>
+
+<div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+
+<i class="fa-solid fa-circle-check"></i>
+
+</div>
+
+</div>
+
+​<div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex items-center justify-between">
+
+<div>
+
+<p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Monthly Billing</p>
+
+<h3 id="statTotalBilling" class="text-2xl sm:text-3xl font-bold text-indigo-600 mt-1">Rs. 0</h3>
+
+<p class="text-xs text-slate-400 mt-1">کل ماہانہ بلنگ</p>
+
+</div>
+
+<div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl">
+
+<i class="fa-solid fa-file-invoice-dollar"></i>
+
+</div>
+
+</div>
+
+​<div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex items-center justify-between">
+
+<div>
+
+<p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Paid / Unpaid (PKR)</p>
+
+<div class="mt-1 space-y-0.5">
+
+<p class="text-sm font-bold text-emerald-600">Paid: <span id="statPaidAmount">Rs. 0</span></p>
+
+<p class="text-sm font-bold text-rose-600">Unpaid: <span id="statUnpaidAmount">Rs. 0</span></p>
+
+</div>
+
+</div>
+
+<div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+
+<i class="fa-solid fa-wallet"></i>
+
+</div>
+
+</div>
+
+</section>
+
+​<!-- Search & Status Filter Bar -->
+
+<section class="w-full bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+
+<div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+
+<div class="md:col-span-8 relative">
+
+<i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+
+<input type="text" id="searchInput" oninput="renderCustomers()" placeholder="Search User ID, Name, Phone, CNIC, or Package..." 
+
+class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+
+</div>
+
+​<div class="md:col-span-4">
+
+<select id="filterStatus" onchange="renderCustomers()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+<option value="All">Status: All (Paid & Unpaid)</option>
+
+<option value="Paid">Paid (وصول شدہ)</option>
+
+<option value="Unpaid">Unpaid (بقایا)</option>
+
+</select>
+
+</div>
+
+</div>
+
+</section>
+
+​<!-- Full-Width Customer Records Table -->
+
+<section class="w-full bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+
+<div class="px-4 sm:px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+
+<h2 class="font-bold text-slate-800 flex items-center gap-2">
+
+<i class="fa-solid fa-address-book text-blue-600"></i>
+
+<span>Customer Directory</span>
+
+<span id="filteredCountBadge" class="text-xs font-medium bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">0 records</span>
+
+</h2>
+
+<p class="text-xs text-slate-400">Tip: Click status badge to toggle Paid/Unpaid</p>
+
+</div>
+
+​<div class="w-full overflow-x-auto">
+
+<table class="w-full text-left border-collapse">
+
+<thead>
+
+<tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+
+<th class="py-3.5 px-4 font-semibold whitespace-nowrap">User ID</th>
+
+<th class="py-3.5 px-4 font-semibold whitespace-nowrap">Name</th>
+
+<th class="py-3.5 px-4 font-semibold whitespace-nowrap">Contact & CNIC</th>
+
+<th class="py-3.5 px-4 font-semibold whitespace-nowrap">Package</th>
+
+<th class="py-3.5 px-4 font-semibold whitespace-nowrap">Fee</th>
+
+<th class="py-3.5 px-4 font-semibold whitespace-nowrap">Dates</th>
+
+<th class="py-3.5 px-4 font-semibold whitespace-nowrap">Status</th>
+
+<th class="py-3.5 px-4 font-semibold text-right whitespace-nowrap">Actions</th>
+
+</tr>
+
+</thead>
+
+<tbody id="customerTableBody" class="divide-y divide-slate-100 text-sm">
+
+</tbody>
+
+</table>
+
+</div>
+
+​<!-- Empty State -->
+
+<div id="emptyState" class="hidden py-12 px-4 text-center">
+
+<div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
+
+<i class="fa-solid fa-folder-open"></i>
+
+</div>
+
+<h3 class="text-base font-semibold text-slate-700">No customers found</h3>
+
+<p class="text-sm text-slate-500 mt-1">Try clearing your filters or add a new customer record.</p>
+
+<button type="button" onclick="openCustomerModal(false)" class="mt-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-xl transition cursor-pointer">
+
++ Add First Customer
+
+</button>
+
+</div>
+
+</section>
+
+​</main>
+
+​<!-- Footer (Always at the very bottom) -->
+
+<footer class="w-full bg-white border-t border-slate-200 py-4 px-4 mt-auto">
+
+<div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+
+<p>© <span id="currentYear"></span> Ebone Internet Service - Larkana. Cloud & Local Synced.</p>
+
+<p class="font-medium text-slate-600">Created by <span class="text-indigo-600 font-semibold">Sharifuddin</span></p>
+
+</div>
+
+</footer>
+
+​<!-- Add / Edit Customer Modal -->
+
+<div id="customerModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+
+<div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden my-8">
+
+<div class="bg-gradient-to-r from-blue-900 to-indigo-800 px-6 py-4 flex items-center justify-between text-white">
+
+<h3 id="modalTitle" class="text-lg font-bold flex items-center gap-2">
+
+<i class="fa-solid fa-user-plus"></i>
+
+<span>Add New Customer</span>
+
+</h3>
+
+<button type="button" onclick="closeCustomerModal()" class="text-white/80 hover:text-white p-1 rounded-lg cursor-pointer">
+
+<i class="fa-solid fa-xmark text-xl"></i>
+
+</button>
+
+</div>
+
+​<form id="customerForm" onsubmit="saveCustomer(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+
+<input type="hidden" id="customerId">
+
+​<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+<div>
+
+<label class="block text-xs font-semibold text-slate-700 mb-1">User ID / PPPoE Username *</label>
+
+<input type="text" id="custUserId" required placeholder="e.g., ebone_razzaq01"
+
+class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none">
+
+</div>
+
+​<div>
+
+<label class="block text-xs font-semibold text-slate-700 mb-1">Customer Name (نام) *</label>
+
+<input type="text" id="custName" required placeholder="e.g., Abdul Razzaq Soomro"
+
+class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+
+</div>
+
+​<div>
+
+<label class="block text-xs font-semibold text-slate-700 mb-1">Father / Guardian Name</label>
+
+<input type="text" id="custFather" placeholder="e.g., Muhammad Bux"
+
+class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+
+</div>
+
+​<div>
+
+<label class="block text-xs font-semibold text-slate-700 mb-1">Mobile / WhatsApp (فون نمبر) *</label>
+
+<input type="tel" id="custPhone" required placeholder="0300-1234567"
+
+class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+
+</div>
+
+​<div>
+
+<label class="block text-xs font-semibold text-slate-700 mb-1">CNIC Number (شناختی کارڈ)</label>
+
+<input type="text" id="custCnic" placeholder="43203-1234567-1"
+
+class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+
+</div>
+
+​<div>
+
+<label class="block text-xs font-semibold text-slate-700 mb-1">Internet Package *</label>
+
+<select id="custPackage" onchange="autoFillPackageFee()" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+
+<option value="10 Mbps">10 Mbps Unlimited</option>
+
+<option value="15 Mbps">15 Mbps Unlimited</option>
+
+<option value="20 Mbps" selected>20 Mbps Unlimited</option>
+
+<option value="30 Mbps">30 Mbps Unlimited</option>
+
+<option value="50 Mbps">50 Mbps Unlimited</option>
+
+<option value="100 Mbps">100 Mbps Fiber</option>
+
+<option value="Custom">Custom Corporate/Dedicated</option>
+
+</select>
+
+</div>
+
+​<div>
+
+<label class="block text-xs font-semibold text-slate-700 mb-1">Monthly Fee (PKR) *</label>
+
+<input type="number" id="custFee" required min="0" step="50" value="2200"
+
+class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none">
+
+</div>
+
+​<div>
+
+<label class="block text-xs font-semibold text-slate-700 mb-1">Status *</label>
+
+<select id="custStatus" class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+
+<option value="Unpaid">Unpaid (بقایا)</option>
+
+<option value="Paid">Paid (وصول شدہ)</option>
+
+</select>
+
+</div>
+
+​<div>
+
+<label class="block text-xs font-semibold text-slate-700 mb-1">Connection Date</label>
+
+<input type="date" id="custConnDate"
+
+class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+
+</div>
+
+​<div>
+
+<label class="block text-xs font-semibold text-slate-700 mb-1">Monthly Due Date</label>
+
+<input type="date" id="custDueDate"
+
+class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+
+</div>
+
+</div>
+
+​<div>
+
+<label class="block text-xs font-semibold text-slate-700 mb-1">Notes / ONU MAC / Box Details</label>
+
+<input type="text" id="custNotes" placeholder="e.g., ONU MAC, Splitter Box #4, or Special Note"
+
+class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+
+</div>
+
+​<div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+
+<button type="button" onclick="closeCustomerModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-sm font-medium transition cursor-pointer">
+
+Cancel
+
+</button>
+
+<button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2 cursor-pointer">
+
+<i class="fa-solid fa-check"></i>
+
+<span>Save Customer</span>
+
+</button>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+​<!-- Printable Customer Receipt / Bill Slip Modal -->
+
+<div id="receiptModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+
+<div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden my-8">
+
+<div class="bg-slate-800 px-5 py-3.5 flex items-center justify-between text-white no-print">
+
+<h3 class="text-base font-bold flex items-center gap-2">
+
+<i class="fa-solid fa-receipt text-cyan-300"></i>
+
+<span>Customer Bill / Receipt</span>
+
+</h3>
+
+<button type="button" onclick="closeReceiptModal()" class="text-white/80 hover:text-white p-1 cursor-pointer">
+
+<i class="fa-solid fa-xmark text-lg"></i>
+
+</button>
+
+</div>
+
+​<div id="receiptPrintArea" class="p-6 bg-white text-slate-800 space-y-4">
+
+<div class="text-center border-b border-dashed border-slate-300 pb-4">
+
+<div class="bg-black rounded-xl p-2 inline-flex items-center justify-center h-14 w-36 mx-auto mb-2">
+
+<img id="receiptLogoImg" src="logo.jpg" alt="Ebone Logo" onerror="this.style.display='none'" class="h-full w-full object-contain">
+
+</div>
+
+<h2 class="text-lg font-extrabold text-slate-900">Ebone Internet Service</h2>
+
+<p class="text-xs font-semibold text-blue-700">Larkana Branch (Gajanpur & OPF Colony)</p>
+
+<p class="text-[11px] text-slate-500 mt-0.5">Helpline: 0312-2666494 | 0317-3342899</p>
+
+</div>
+
+​<div class="flex justify-between items-center text-xs text-slate-500">
+
+<span id="recSlipNo" class="font-mono font-semibold text-slate-700">Slip #0000</span>
+
+<span id="recDate">Date: --</span>
+
+</div>
+
+​<div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2 text-sm">
+
+<div class="flex justify-between">
+
+<span class="text-slate-500 text-xs">User ID:</span>
+
+<span id="recUserId" class="font-mono font-semibold text-indigo-700">--</span>
+
+</div>
+
+<div class="flex justify-between">
+
+<span class="text-slate-500 text-xs">Customer Name:</span>
+
+<span id="recName" class="font-bold text-slate-800 text-right">--</span>
+
+</div>
+
+<div class="flex justify-between">
+
+<span class="text-slate-500 text-xs">Mobile:</span>
+
+<span id="recPhone" class="font-medium text-slate-700">--</span>
+
+</div>
+
+<div class="flex justify-between">
+
+<span class="text-slate-500 text-xs">CNIC:</span>
+
+<span id="recCnic" class="font-medium text-slate-700">--</span>
+
+</div>
+
+<div class="flex justify-between">
+
+<span class="text-slate-500 text-xs">Package:</span>
+
+<span id="recPackage" class="font-bold text-slate-800">--</span>
+
+</div>
+
+<div class="flex justify-between">
+
+<span class="text-slate-500 text-xs">Due Date:</span>
+
+<span id="recDueDate" class="font-medium text-slate-700">--</span>
+
+</div>
+
+</div>
+
+​<div class="border-t border-b border-dashed border-slate-300 py-3 flex items-center justify-between">
+
+<div>
+
+<span class="text-xs text-slate-500 block">Monthly Fee Amount</span>
+
+<span id="recFee" class="text-xl font-extrabold text-slate-900">Rs. 0</span>
+
+</div>
+
+<div id="recStatusBadge" class="px-3.5 py-1.5 rounded-lg font-extrabold text-sm uppercase tracking-wider border-2">
+
+PAID
+
+</div>
+
+</div>
+
+​<div class="text-center text-[11px] text-slate-500 pt-1">
+
+<p>Thank you for choosing Ebone Network Larkana!</p>
+
+<p class="mt-0.5 text-[10px] text-slate-400">Created by Sharifuddin</p>
+
+</div>
+
+</div>
+
+​<div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2 no-print">
+
+<button type="button" onclick="closeReceiptModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-white text-sm font-medium cursor-pointer">
+
+Close
+
+</button>
+
+<button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold flex items-center gap-2 cursor-pointer">
+
+<i class="fa-solid fa-print"></i>
+
+<span>Print Receipt</span>
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+​<!-- Custom Confirmation / Notification Modal -->
+
+<div id="dialogModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+
+<div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+
+<div class="flex items-center gap-3">
+
+<div id="dialogIcon" class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-lg shrink-0">
+
+<i class="fa-solid fa-triangle-exclamation"></i>
+
+</div>
+
+<div>
+
+<h4 id="dialogTitle" class="font-bold text-slate-800 text-base">Confirm Action</h4>
+
+<p id="dialogMessage" class="text-sm text-slate-600 mt-1">Are you sure?</p>
+
+</div>
+
+</div>
+
+<div class="flex justify-end gap-2 pt-2">
+
+<button type="button" id="dialogCancelBtn" onclick="closeDialog()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-sm font-medium cursor-pointer">
+
+Cancel
+
+</button>
+
+<button type="button" id="dialogConfirmBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium cursor-pointer">
+
+Confirm
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+​<!-- Toast Notification Banner -->
+
+<div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm flex items-center gap-2.5 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+
+<i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+
+<span id="toastMsg">Saved successfully!</span>
+
+</div>
+
+​<!-- Standard Synchronous Script (100% Instant UI + Firebase REST Cloud Sync) -->
+
+<script>
+
+const FIREBASE_PROJECT_ID = "ebone-larkana";
+
+const FIRESTORE_BASE_URL = https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/customers;
+
+const STORAGE_KEY = 'ebone_larkana_customers_v2';
+
+const LOGO_STORAGE_KEY = 'ebone_larkana_custom_logo';
+
+​const sampleCustomers = [
+
+{
+
+id: 'cust_101',
+
+userId: 'ebone_zulfiqar01',
+
+name: 'Zulfiqar Ali Bhutto',
+
+fatherName: 'Ghulam Murtaza',
+
+phone: '03003412589',
+
+cnic: '43203-1458963-1',
+
+package: '30 Mbps',
+
+fee: 2800,
+
+connDate: '2025-01-10',
+
+dueDate: '2026-12-10',
+
+status: 'Paid',
+
+notes: '',
+
+createdAt: 1736467200000
+
+},
+
+{
+
+id: 'cust_102',
+
+userId: 'ebone_kamran_opf',
+
+name: 'Kamran Ahmed Chandio',
+
+fatherName: 'Nisar Ahmed',
+
+phone: '03122666494',
+
+cnic: '43203-9854123-5',
+
+package: '50 Mbps',
+
+fee: 3800,
+
+connDate: '2025-03-15',
+
+dueDate: '2026-12-05',
+
+status: 'Unpaid',
+
+notes: '',
+
+createdAt: 1741996800000
+
+},
+
+{
+
+id: 'cust_103',
+
+userId: 'ebone_saima_clinic',
+
+name: 'Dr. Saima Shaikh',
+
+fatherName: 'Abdul Karim Shaikh',
+
+phone: '03337541290',
+
+cnic: '43203-6541239-2',
+
+package: '100 Mbps',
+
+fee: 6500,
+
+connDate: '2024-11-01',
+
+dueDate: '2026-12-01',
+
+status: 'Paid',
+
+notes: '',
+
+createdAt: 1730419200000
+
+}
+
+];
+
+​let customers = [];
+
+​function setCloudSyncState(state) {
+
+const badge = document.getElementById('cloudSyncBadge');
+
+const dot = document.getElementById('cloudSyncDot');
+
+const text = document.getElementById('cloudSyncText');
+
+if (!badge || !dot || !text) return;
+
+​if (state === 'live') {
+
+badge.className = 'text-[11px] font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5';
+
+dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+
+text.textContent = 'Firebase Live';
+
+} else if (state === 'syncing') {
+
+badge.className = 'text-[11px] font-medium bg-amber-500/20 text-amber-200 border border-amber-400/30 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5';
+
+dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+
+text.textContent = 'Syncing...';
+
+} else {
+
+badge.className = 'text-[11px] font-medium bg-rose-500/20 text-rose-200 border border-rose-400/30 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5';
+
+dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+
+text.textContent = 'Local Mode';
+
+}
+
+}
+
+​function initLogo() {
+
+const savedCustomLogo = localStorage.getItem(LOGO_STORAGE_KEY);
+
+const headerImg = document.getElementById('headerLogoImg');
+
+const receiptImg = document.getElementById('receiptLogoImg');
+
+if (savedCustomLogo) {
+
+headerImg.src = savedCustomLogo;
+
+if (receiptImg) receiptImg.src = savedCustomLogo;
+
+}
+
+}
+
+​function handleLogoError(imgEl) {
+
+imgEl.classList.add('hidden');
+
+const fallback = document.getElementById('fallbackLogoIcon');
+
+if (fallback) {
+
+fallback.classList.remove('hidden');
+
+fallback.classList.add('flex');
+
+}
+
+}
+
+​function uploadCustomLogo(event) {
+
+const file = event.target.files[0];
+
+if (!file) return;
+
+const reader = new FileReader();
+
+reader.onload = function(e) {
+
+const dataUrl = e.target.result;
+
+try {
+
+localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
+
+} catch (err) {
+
+showToast('Image too large to save permanently.', 'error');
+
+}
+
+const headerImg = document.getElementById('headerLogoImg');
+
+const receiptImg = document.getElementById('receiptLogoImg');
+
+const fallback = document.getElementById('fallbackLogoIcon');
+
+headerImg.src = dataUrl;
+
+headerImg.classList.remove('hidden');
+
+if (receiptImg) {
+
+receiptImg.src = dataUrl;
+
+receiptImg.style.display = 'block';
+
+}
+
+if (fallback) {
+
+fallback.classList.add('hidden');
+
+fallback.classList.remove('flex');
+
+}
+
+showToast('Logo updated successfully!');
+
+};
+
+reader.readAsDataURL(file);
+
+}
+
+​function loadLocalCache() {
+
+try {
+
+const rawData = localStorage.getItem(STORAGE_KEY);
+
+if (rawData) {
+
+customers = JSON.parse(rawData);
+
+} else {
+
+customers = [...sampleCustomers];
+
+saveToLocalStorage();
+
+}
+
+} catch (error) {
+
+customers = [...sampleCustomers];
+
+}
+
+}
+
+​function saveToLocalStorage() {
+
+try {
+
+localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+
+} catch (error) {
+
+console.error('Local storage error:', error);
+
+}
+
+}
+
+​// Convert JS Object to Firestore REST Document format
+
+function toFirestoreDoc(c) {
+
+return {
+
+fields: {
+
+id: { stringValue: String(c.id || '') },
+
+userId: { stringValue: String(c.userId || '') },
+
+name: { stringValue: String(c.name || '') },
+
+fatherName: { stringValue: String(c.fatherName || '') },
+
+phone: { stringValue: String(c.phone || '') },
+
+cnic: { stringValue: String(c.cnic || '') },
+
+package: { stringValue: String(c.package || '20 Mbps') },
+
+fee: { integerValue: String(Math.round(Number(c.fee) || 0)) },
+
+connDate: { stringValue: String(c.connDate || '') },
+
+dueDate: { stringValue: String(c.dueDate || '') },
+
+status: { stringValue: String(c.status || 'Unpaid') },
+
+notes: { stringValue: String(c.notes || '') },
+
+createdAt: { integerValue: String(Math.round(Number(c.createdAt) || Date.now())) }
+
+}
+
+};
+
+}
+
+​// Parse Firestore REST Document to JS Object
+
+function fromFirestoreDoc(docObj) {
+
+const f = docObj.fields || {};
+
+const docNameParts = (docObj.name || '').split('/');
+
+const docId = docNameParts[docNameParts.length - 1];
+
+return {
+
+id: (f.id && f.id.stringValue) || docId,
+
+userId: (f.userId && f.userId.stringValue) || '',
+
+name: (f.name && f.name.stringValue) || '',
+
+fatherName: (f.fatherName && f.fatherName.stringValue) || '',
+
+phone: (f.phone && f.phone.stringValue) || '',
+
+cnic: (f.cnic && f.cnic.stringValue) || '',
+
+package: (f.package && f.package.stringValue) || '20 Mbps',
+
+fee: f.fee ? Number(f.fee.integerValue || f.fee.doubleValue || 0) : 0,
+
+connDate: (f.connDate && f.connDate.stringValue) || '',
+
+dueDate: (f.dueDate && f.dueDate.stringValue) || '',
+
+status: (f.status && f.status.stringValue) || 'Unpaid',
+
+notes: (f.notes && f.notes.stringValue) || '',
+
+createdAt: f.createdAt ? Number(f.createdAt.integerValue || 0) : 0
+
+};
+
+}
+
+​// Fetch from Firebase Firestore via REST API
+
+async function syncFromFirestore() {
+
+setCloudSyncState('syncing');
+
+try {
+
+const res = await fetch(${FIRESTORE_BASE_URL}?pageSize=500);
+
+if (!res.ok) throw new Error('Firestore HTTP ' + res.status);
+
+const data = await res.json();
+
+​if (data.documents && data.documents.length > 0) {
+
+const cloudList = data.documents.map(fromFirestoreDoc);
+
+cloudList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+customers = cloudList;
+
+saveToLocalStorage();
+
+renderCustomers();
+
+setCloudSyncState('live');
+
+} else {
+
+// If cloud is empty, push local customers to cloud
+
+for (const item of customers) {
+
+await saveCustomerToFirestore(item, true);
+
+}
+
+setCloudSyncState('live');
+
+}
+
+} catch (err) {
+
+console.warn('Firebase sync fallback to local:', err);
+
+setCloudSyncState('offline');
+
+}
+
+}
+
+​async function saveCustomerToFirestore(cust, silent = false) {
+
+if (!silent) setCloudSyncState('syncing');
+
+try {
+
+const res = await fetch(${FIRESTORE_BASE_URL}/${encodeURIComponent(cust.id)}, {
+
+method: 'PATCH',
+
+headers: { 'Content-Type': 'application/json' },
+
+body: JSON.stringify(toFirestoreDoc(cust))
+
+});
+
+if (!res.ok) throw new Error('Failed to save');
+
+if (!silent) setCloudSyncState('live');
+
+} catch (err) {
+
+console.warn('Firestore save error:', err);
+
+if (!silent) setCloudSyncState('offline');
+
+}
+
+}
+
+​async function deleteCustomerFromFirestore(id) {
+
+setCloudSyncState('syncing');
+
+try {
+
+const res = await fetch(${FIRESTORE_BASE_URL}/${encodeURIComponent(id)}, {
+
+method: 'DELETE'
+
+});
+
+if (!res.ok) throw new Error('Failed to delete');
+
+setCloudSyncState('live');
+
+} catch (err) {
+
+console.warn('Firestore delete error:', err);
+
+setCloudSyncState('offline');
+
+}
+
+}
+
+​function renderCustomers() {
+
+const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+
+const statusFilter = document.getElementById('filterStatus').value;
+
+​updateDashboardStats();
+
+​const filtered = customers.filter(c => {
+
+const matchesSearch =
+
+(c.userId && c.userId.toLowerCase().includes(searchQuery)) ||
+
+(c.name && c.name.toLowerCase().includes(searchQuery)) ||
+
+(c.fatherName && c.fatherName.toLowerCase().includes(searchQuery)) ||
+
+(c.phone && c.phone.toLowerCase().includes(searchQuery)) ||
+
+(c.cnic && c.cnic.toLowerCase().includes(searchQuery)) ||
+
+(c.package && c.package.toLowerCase().includes(searchQuery));
+
+​const matchesStatus = statusFilter === 'All' || c.status === statusFilter;
+
+return matchesSearch && matchesStatus;
+
+});
+
+​document.getElementById('filteredCountBadge').textContent = ${filtered.length} record${filtered.length === 1 ? '' : 's'};
+
+​const tbody = document.getElementById('customerTableBody');
+
+const emptyState = document.getElementById('emptyState');
+
+tbody.innerHTML = '';
+
+​if (filtered.length === 0) {
+
+emptyState.classList.remove('hidden');
+
+return;
+
+} else {
+
+emptyState.classList.add('hidden');
+
+}
+
+​filtered.forEach(cust => {
+
+const tr = document.createElement('tr');
+
+tr.className = 'hover:bg-slate-50/80 transition group';
+
+​const isPaid = cust.status === 'Paid';
+
+const statusBadgeClass = isPaid
+
+? 'bg-emerald-100 text-emerald-700 border-emerald-200'
+
+: 'bg-rose-100 text-rose-700 border-rose-200';
+
+const statusIcon = isPaid ? 'fa-circle-check' : 'fa-circle-xmark';
+
+​tr.innerHTML = <td class="py-3.5 px-4 whitespace-nowrap"> <span class="font-mono text-xs font-semibold text-indigo-600 bg-indigo-50 inline-block px-2.5 py-1 rounded-md"> ${escapeHTML(cust.userId)} </span> </td> <td class="py-3.5 px-4"> <div class="font-bold text-slate-800">${escapeHTML(cust.name)}</div> ${cust.fatherName ?<div class="text-xs text-slate-500">S/O: {escapeHTML(cust.fatherName)}</div>` : ''}
+
+${cust.notes ? `<div class="text-[11px] text-slate-400 mt-0.5"><i class="fa-solid fa-note-sticky mr-1"></i>{escapeHTML(cust.notes)}</div>: ''} </td> <td class="py-3.5 px-4 whitespace-nowrap"> <div class="font-medium text-slate-700 flex items-center gap-1.5"> <i class="fa-solid fa-phone text-xs text-slate-400"></i> ${escapeHTML(cust.phone)} </div> ${cust.cnic ?<div class="text-xs text-slate-400 mt-0.5">${escapeHTML(cust.cnic)}</div>: ''} </td> <td class="py-3.5 px-4 whitespace-nowrap"> <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-blue-700"> ${escapeHTML(cust.package)} </span> </td> <td class="py-3.5 px-4 whitespace-nowrap"> <span class="text-sm font-bold text-emerald-700">Rs. ${Number(cust.fee).toLocaleString()}</span> </td> <td class="py-3.5 px-4 text-xs text-slate-600 space-y-1 whitespace-nowrap"> <div><span class="text-slate-400">Due:</span> <span class="font-medium">${cust.dueDate || 'N/A'}</span></div> <div><span class="text-slate-400">Conn:</span> ${cust.connDate || 'N/A'}</div> </td> <td class="py-3.5 px-4 whitespace-nowrap"> <button type="button" onclick="toggleStatus('${cust.id}')" title="Click to toggle Paid / Unpaid" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border cursor-pointer hover:opacity-80 transition ${statusBadgeClass}"> <i class="fa-solid ${statusIcon}"></i> ${escapeHTML(cust.status)} </button> </td> <td class="py-3.5 px-4 text-right whitespace-nowrap"> <div class="inline-flex items-center gap-1.5"> <button type="button" onclick="openReceiptModal('${cust.id}')" title="View / Print Bill Slip" class="p-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-700 hover:text-white transition cursor-pointer"> <i class="fa-solid fa-receipt"></i> </button> <button type="button" onclick="sendWhatsAppReminder('${cust.id}')" title="Send WhatsApp Fee Reminder" class="p-2 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition cursor-pointer"> <i class="fa-brands fa-whatsapp text-base"></i> </button> <button type="button" onclick="editCustomer('${cust.id}')" title="Edit Customer" class="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition cursor-pointer"> <i class="fa-solid fa-pen-to-square"></i> </button> <button type="button" onclick="confirmDeleteCustomer('${cust.id}')" title="Delete Customer" class="p-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition cursor-pointer"> <i class="fa-solid fa-trash-can"></i> </button> </div> </td>;
+
+tbody.appendChild(tr);
+
+});
+
+}
+
+​function updateDashboardStats() {
+
+const totalCustomers = customers.length;
+
+let paidCount = 0;
+
+let totalMonthlyBilling = 0;
+
+let paidAmount = 0;
+
+let unpaidAmount = 0;
+
+​customers.forEach(c => {
+
+const fee = Number(c.fee) || 0;
+
+totalMonthlyBilling += fee;
+
+if (c.status === 'Paid') {
+
+paidCount++;
+
+paidAmount += fee;
+
+} else {
+
+unpaidAmount += fee;
+
+}
+
+});
+
+​document.getElementById('statTotalCustomers').textContent = totalCustomers;
+
+document.getElementById('statPaidCount').textContent = paidCount;
+
+document.getElementById('statTotalBilling').textContent = Rs. ${totalMonthlyBilling.toLocaleString()};
+
+document.getElementById('statPaidAmount').textContent = Rs. ${paidAmount.toLocaleString()};
+
+document.getElementById('statUnpaidAmount').textContent = Rs. ${unpaidAmount.toLocaleString()};
+
+}
+
+​function openCustomerModal(isEdit) {
+
+const modal = document.getElementById('customerModal');
+
+const title = document.getElementById('modalTitle');
+
+​if (!isEdit) {
+
+document.getElementById('customerForm').reset();
+
+document.getElementById('customerId').value = '';
+
+const today = new Date().toISOString().split('T')[0];
+
+document.getElementById('custConnDate').value = today;
+
+document.getElementById('custDueDate').value = today;
+
+title.innerHTML = '<i class="fa-solid fa-user-plus"></i><span>Add New Customer</span>';
+
+} else {
+
+title.innerHTML = '<i class="fa-solid fa-user-pen"></i><span>Edit Customer Details</span>';
+
+}
+
+​modal.classList.remove('hidden');
+
+modal.classList.add('flex');
+
+}
+
+​function closeCustomerModal() {
+
+const modal = document.getElementById('customerModal');
+
+modal.classList.add('hidden');
+
+modal.classList.remove('flex');
+
+}
+
+​function autoFillPackageFee() {
+
+const pkg = document.getElementById('custPackage').value;
+
+const feeInput = document.getElementById('custFee');
+
+const defaultRates = {
+
+'10 Mbps': 1500,
+
+'15 Mbps': 1800,
+
+'20 Mbps': 2200,
+
+'30 Mbps': 2800,
+
+'50 Mbps': 3800,
+
+'100 Mbps': 6500
+
+};
+
+if (defaultRates[pkg]) {
+
+feeInput.value = defaultRates[pkg];
+
+}
+
+}
+
+​async function saveCustomer(event) {
+
+event.preventDefault();
+
+​const existingId = document.getElementById('customerId').value;
+
+const existingRecord = existingId ? customers.find(c => c.id === existingId) : null;
+
+const docId = existingId || 'cust_' + Date.now();
+
+​const customerData = {
+
+id: docId,
+
+userId: document.getElementById('custUserId').value.trim(),
+
+name: document.getElementById('custName').value.trim(),
+
+fatherName: document.getElementById('custFather').value.trim(),
+
+phone: document.getElementById('custPhone').value.trim(),
+
+cnic: document.getElementById('custCnic').value.trim(),
+
+package: document.getElementById('custPackage').value,
+
+fee: Number(document.getElementById('custFee').value) || 0,
+
+connDate: document.getElementById('custConnDate').value,
+
+dueDate: document.getElementById('custDueDate').value,
+
+status: document.getElementById('custStatus').value,
+
+notes: document.getElementById('custNotes').value.trim(),
+
+createdAt: existingRecord ? (existingRecord.createdAt || Date.now()) : Date.now()
+
+};
+
+​if (existingId) {
+
+const idx = customers.findIndex(c => c.id === existingId);
+
+if (idx !== -1) customers[idx] = customerData;
+
+} else {
+
+customers.unshift(customerData);
+
+}
+
+​saveToLocalStorage();
+
+renderCustomers();
+
+closeCustomerModal();
+
+showToast(existingId ? 'Customer updated!' : 'New customer added!');
+
+​await saveCustomerToFirestore(customerData);
+
+}
+
+​function editCustomer(id) {
+
+const cust = customers.find(c => c.id === id);
+
+if (!cust) return;
+
+​document.getElementById('customerId').value = cust.id;
+
+document.getElementById('custUserId').value = cust.userId || '';
+
+document.getElementById('custName').value = cust.name || '';
+
+document.getElementById('custFather').value = cust.fatherName || '';
+
+document.getElementById('custPhone').value = cust.phone || '';
+
+document.getElementById('custCnic').value = cust.cnic || '';
+
+document.getElementById('custPackage').value = cust.package || '20 Mbps';
+
+document.getElementById('custFee').value = cust.fee || 0;
+
+document.getElementById('custConnDate').value = cust.connDate || '';
+
+document.getElementById('custDueDate').value = cust.dueDate || '';
+
+document.getElementById('custStatus').value = cust.status || 'Unpaid';
+
+document.getElementById('custNotes').value = cust.notes || '';
+
+​openCustomerModal(true);
+
+}
+
+​function openReceiptModal(id) {
+
+const cust = customers.find(c => c.id === id);
+
+if (!cust) return;
+
+​document.getElementById('recSlipNo').textContent = Slip #${cust.id.slice(-5).toUpperCase()};
+
+document.getElementById('recDate').textContent = Date: ${new Date().toLocaleDateString('en-PK')};
+
+document.getElementById('recUserId').textContent = cust.userId;
+
+document.getElementById('recName').textContent = cust.name;
+
+document.getElementById('recPhone').textContent = cust.phone;
+
+document.getElementById('recCnic').textContent = cust.cnic || 'N/A';
+
+document.getElementById('recPackage').textContent = cust.package;
+
+document.getElementById('recDueDate').textContent = cust.dueDate || 'N/A';
+
+document.getElementById('recFee').textContent = Rs. ${Number(cust.fee).toLocaleString()};
+
+​const badge = document.getElementById('recStatusBadge');
+
+badge.textContent = cust.status;
+
+if (cust.status === 'Paid') {
+
+badge.className = 'px-3.5 py-1.5 rounded-lg font-extrabold text-sm uppercase tracking-wider border-2 border-emerald-600 text-emerald-700 bg-emerald-50';
+
+} else {
+
+badge.className = 'px-3.5 py-1.5 rounded-lg font-extrabold text-sm uppercase tracking-wider border-2 border-rose-600 text-rose-700 bg-rose-50';
+
+}
+
+​const modal = document.getElementById('receiptModal');
+
+modal.classList.remove('hidden');
+
+modal.classList.add('flex');
+
+}
+
+​function closeReceiptModal() {
+
+const modal = document.getElementById('receiptModal');
+
+modal.classList.add('hidden');
+
+modal.classList.remove('flex');
+
+}
+
+​async function toggleStatus(id) {
+
+const cust = customers.find(c => c.id === id);
+
+if (!cust) return;
+
+​cust.status = cust.status === 'Paid' ? 'Unpaid' : 'Paid';
+
+saveToLocalStorage();
+
+renderCustomers();
+
+showToast(${cust.name} marked as ${cust.status});
+
+​await saveCustomerToFirestore(cust);
+
+}
+
+​function sendWhatsAppReminder(id) {
+
+const cust = customers.find(c => c.id === id);
+
+if (!cust) return;
+
+​let cleanPhone = cust.phone.replace(/[^0-9]/g, '');
+
+if (cleanPhone.startsWith('0')) {
+
+cleanPhone = '92' + cleanPhone.substring(1);
+
+} else if (!cleanPhone.startsWith('92')) {
+
+cleanPhone = '92' + cleanPhone;
+
+}
+
+​const message = *Ebone Internet Service - Larkana*\n +
+
+Assalam-o-Alaikum *${cust.name}*,\n\n +
+
+آپ کے انٹرنیٹ کنکشن کا ماہانہ بل واجب الادا ہے:\n +
+
+• *User ID:* ${cust.userId}\n +
+
+• *Package:* ${cust.package}\n +
+
+• *Monthly Fee:* Rs. ${Number(cust.fee).toLocaleString()}\n +
+
+• *Due Date:* ${cust.dueDate || 'Immediate'}\n +
+
+• *Status:* ${cust.status}\n\n +
+
+براہ کرم بروقت ادائیگی کر کے سروس کی بندش سے بچیں۔ شکریہ!\n +
+
+Helpline: 0312-2666494 / 0317-3342899;
+
+​const whatsappUrl = https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)};
+
+window.open(whatsappUrl, '_blank');
+
+}
+
+​function showConfirmDialog(title, message, confirmBtnText, confirmBtnColor, onConfirm) {
+
+const modal = document.getElementById('dialogModal');
+
+document.getElementById('dialogTitle').textContent = title;
+
+document.getElementById('dialogMessage').textContent = message;
+
+​const confirmBtn = document.getElementById('dialogConfirmBtn');
+
+confirmBtn.textContent = confirmBtnText;
+
+confirmBtn.className = px-4 py-2 rounded-xl text-white text-sm font-medium cursor-pointer ${confirmBtnColor};
+
+​confirmBtn.onclick = () => {
+
+closeDialog();
+
+onConfirm();
+
+};
+
+​modal.classList.remove('hidden');
+
+modal.classList.add('flex');
+
+}
+
+​function closeDialog() {
+
+const modal = document.getElementById('dialogModal');
+
+modal.classList.add('hidden');
+
+modal.classList.remove('flex');
+
+}
+
+​function confirmDeleteCustomer(id) {
+
+const cust = customers.find(c => c.id === id);
+
+if (!cust) return;
+
+​showConfirmDialog(
+
+'Delete Customer Record?',
+
+Are you sure you want to permanently remove "${cust.name}" (${cust.userId})? This action cannot be undone.,
+
+'Delete',
+
+'bg-rose-600 hover:bg-rose-700',
+
+async () => {
+
+customers = customers.filter(c => c.id !== id);
+
+saveToLocalStorage();
+
+renderCustomers();
+
+showToast('Customer deleted.');
+
+await deleteCustomerFromFirestore(id);
+
+}
+
+);
+
+}
+
+​function confirmMonthlyReset() {
+
+showConfirmDialog(
+
+'Start New Billing Month?',
+
+'This will mark ALL customers as "Unpaid" so you can track collections for the new month. Do you want to proceed?',
+
+'Reset to Unpaid',
+
+'bg-amber-600 hover:bg-amber-700',
+
+async () => {
+
+customers.forEach(c => { c.status = 'Unpaid'; });
+
+saveToLocalStorage();
+
+renderCustomers();
+
+showToast(Billing reset! All ${customers.length} customers marked Unpaid.);
+
+for (const cust of customers) {
+
+await saveCustomerToFirestore(cust, true);
+
+}
+
+setCloudSyncState('live');
+
+}
+
+);
+
+}
+
+​function exportJSON() {
+
+const dataStr = JSON.stringify(customers, null, 2);
+
+const blob = new Blob([dataStr], { type: 'application/json' });
+
+const url = URL.createObjectURL(blob);
+
+const dateStr = new Date().toISOString().split('T')[0];
+
+​const a = document.createElement('a');
+
+a.href = url;
+
+a.download = Ebone_Larkana_Backup_${dateStr}.json;
+
+document.body.appendChild(a);
+
+a.click();
+
+document.body.removeChild(a);
+
+URL.revokeObjectURL(url);
+
+​showToast('JSON Backup downloaded!');
+
+}
+
+​function importJSON(event) {
+
+const file = event.target.files[0];
+
+if (!file) return;
+
+​const reader = new FileReader();
+
+reader.onload = function(e) {
+
+try {
+
+const importedData = JSON.parse(e.target.result);
+
+if (Array.isArray(importedData)) {
+
+showConfirmDialog(
+
+'Restore Backup Data?',
+
+Found ${importedData.length} customer records in this backup file. Replacing current list will sync them.,
+
+'Restore Data',
+
+'bg-blue-600 hover:bg-blue-700',
+
+async () => {
+
+customers = importedData.map((c, idx) => ({
+
+id: c.id || 'cust_' + Date.now() + '_' + idx,
+
+userId: c.userId || '',
+
+name: c.name || '',
+
+fatherName: c.fatherName || '',
+
+phone: c.phone || '',
+
+cnic: c.cnic || '',
+
+package: c.package || '20 Mbps',
+
+fee: Number(c.fee) || 0,
+
+connDate: c.connDate || '',
+
+dueDate: c.dueDate || '',
+
+status: c.status || c.paymentStatus || 'Unpaid',
+
+notes: c.notes || '',
+
+createdAt: c.createdAt || (Date.now() - idx)
+
+}));
+
+saveToLocalStorage();
+
+renderCustomers();
+
+showToast(Restored ${customers.length} records!);
+
+for (const cust of customers) {
+
+await saveCustomerToFirestore(cust, true);
+
+}
+
+setCloudSyncState('live');
+
+}
+
+);
+
+} else {
+
+showToast('Invalid JSON backup file format.', 'error');
+
+}
+
+} catch (err) {
+
+showToast('Error reading JSON file.', 'error');
+
+}
+
+event.target.value = '';
+
+};
+
+reader.readAsText(file);
+
+}
+
+​function exportCSV() {
+
+if (customers.length === 0) {
+
+showToast('No records to export.', 'error');
+
+return;
+
+}
+
+​const headers = [
+
+'User ID', 'Name', 'Father/Guardian', 'Phone', 'CNIC',
+
+'Package', 'Monthly Fee (PKR)', 'Connection Date', 'Due Date', 'Status', 'Notes'
+
+];
+
+​const rows = customers.map(c => [
+
+c.userId, c.name, c.fatherName || '', c.phone, c.cnic || '',
+
+c.package, c.fee, c.connDate || '', c.dueDate || '', c.status, c.notes || ''
+
+].map(field => "${String(field).replace(/"/g, '""')}").join(','));
+
+​const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+
+const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+
+const url = URL.createObjectURL(blob);
+
+const dateStr = new Date().toISOString().split('T')[0];
+
+​const a = document.createElement('a');
+
+a.href = url;
+
+a.download = Ebone_Larkana_Customers_${dateStr}.csv;
+
+document.body.appendChild(a);
+
+a.click();
+
+document.body.removeChild(a);
+
+URL.revokeObjectURL(url);
+
+​showToast('Excel (CSV) spreadsheet downloaded!');
+
+}
+
+​let toastTimeout;
+
+function showToast(message, type = 'success') {
+
+const toast = document.getElementById('toast');
+
+const toastMsg = document.getElementById('toastMsg');
+
+const toastIcon = document.getElementById('toastIcon');
+
+​toastMsg.textContent = message;
+
+if (type === 'error') {
+
+toastIcon.className = 'fa-solid fa-circle-exclamation text-rose-400';
+
+} else {
+
+toastIcon.className = 'fa-solid fa-circle-check text-emerald-400';
+
+}
+
+​toast.classList.remove('translate-y-20', 'opacity-0');
+
+clearTimeout(toastTimeout);
+
+toastTimeout = setTimeout(() => {
+
+toast.classList.add('translate-y-20', 'opacity-0');
+
+}, 3000);
+
+}
+
+​function escapeHTML(str) {
+
+if (!str) return '';
+
+return String(str)
+
+.replace(/&/g, '&')
+
+.replace(/</g, '<')
+
+.replace(/>/g, '>')
+
+.replace(/"/g, '"')
+
+.replace(/'/g, ''');
+
+}
+
+​// Start App Immediately
+
+document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+initLogo();
+
+loadLocalCache();
+
+renderCustomers();
+
+syncFromFirestore();
+
+</script>
+
+</body>
+
+</html>
+
