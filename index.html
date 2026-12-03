@@ -483,6 +483,17 @@ const LOGO_STORAGE_KEY = 'ebone_larkana_custom_logo';
 let currentReceiptCustomerId = null;
 let cachedLogoDataUrl = null;
 
+// Helper: Format YYYY-MM-DD as DD-MM-YYYY for display
+function fmtDate(str) {
+  if (!str || str === 'N/A') return str || '';
+  const m = String(str).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : str;
+}
+function todayDMY() {
+  const d = new Date();
+  return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
+}
+
 // Helper: Get Next Month Date (YYYY-MM-DD) from a given YYYY-MM-DD string
 function getNextMonthDateStr(dateStr) {
   if (!dateStr) return '';
@@ -872,10 +883,10 @@ function renderCustomers() {
       </td>
       <td class="py-3.5 px-4 whitespace-nowrap">
         <div class="text-sm font-bold text-emerald-700">Rs. ${Number(cust.fee).toLocaleString()}</div>
-        <div class="text-xs text-slate-500 mt-0.5"><span class="text-slate-400">Paid:</span> ${cust.connDate || 'N/A'}</div>
+        <div class="text-xs text-slate-500 mt-0.5"><span class="text-slate-400">Paid:</span> ${fmtDate(cust.connDate) || 'N/A'}</div>
       </td>
       <td class="py-3.5 px-4 text-xs whitespace-nowrap">
-        <div><span class="text-slate-400">Next:</span> <span class="font-bold text-rose-600">${displayNextDate}</span></div>
+        <div><span class="text-slate-400">Next:</span> <span class="font-bold text-rose-600">${fmtDate(displayNextDate)}</span></div>
       </td>
       <td class="py-3.5 px-4 whitespace-nowrap">
         <button type="button" onclick="toggleStatus('${cust.id}')" title="Click to toggle Paid / Unpaid" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border cursor-pointer hover:opacity-80 transition ${statusBadgeClass}">
@@ -1049,14 +1060,14 @@ function openReceiptModal(id) {
   const nextDateVal = cust.connDate ? getNextMonthDateStr(cust.connDate) : (cust.dueDate || 'N/A');
 
   document.getElementById('recSlipNo').textContent = `Slip #${cust.id.slice(-5).toUpperCase()}`;
-  document.getElementById('recDate').textContent = `Date: ${new Date().toLocaleDateString('en-PK')}`;
+  document.getElementById('recDate').textContent = `Date: ${todayDMY()}`;
   document.getElementById('recUserId').textContent = cust.userId;
   document.getElementById('recName').textContent = cust.name;
   document.getElementById('recPhone').textContent = cust.phone;
   document.getElementById('recCnic').textContent = cust.cnic || 'N/A';
   document.getElementById('recPackage').textContent = cust.package;
-  document.getElementById('recPaidDate').textContent = cust.connDate || 'N/A';
-  document.getElementById('recDueDate').textContent = nextDateVal;
+  document.getElementById('recPaidDate').textContent = fmtDate(cust.connDate) || 'N/A';
+  document.getElementById('recDueDate').textContent = fmtDate(nextDateVal);
   document.getElementById('recFee').textContent = `Rs. ${Number(cust.fee).toLocaleString()}`;
 
   const badge = document.getElementById('recStatusBadge');
@@ -1109,7 +1120,7 @@ function formatCleanPhone(phoneStr) {
 
 function buildFormattedSlipText(cust) {
   const slipNo = `Slip #${cust.id.slice(-5).toUpperCase()}`;
-  const todayDate = new Date().toLocaleDateString('en-PK');
+  const todayDate = todayDMY();
   const nextDateVal = cust.connDate ? getNextMonthDateStr(cust.connDate) : (cust.dueDate || 'N/A');
 
   return `*EBONE INTERNET SERVICE*\n` +
@@ -1123,8 +1134,8 @@ function buildFormattedSlipText(cust) {
     `• *Mobile:* ${cust.phone}\n` +
     `• *CNIC:* ${cust.cnic || 'N/A'}\n` +
     `• *Package:* ${cust.package}\n` +
-    `• *Paid Date:* ${cust.connDate || 'N/A'}\n` +
-    `• *Due/Next Date:* ${nextDateVal}\n` +
+    `• *Paid Date:* ${fmtDate(cust.connDate) || 'N/A'}\n` +
+    `• *Due/Next Date:* ${fmtDate(nextDateVal)}\n` +
     `--------------------------------\n` +
     `• *Monthly Fee Amount:* Rs. ${Number(cust.fee).toLocaleString()}\n` +
     `• *Status:* *[ ${cust.status.toUpperCase()} ]*\n` +
@@ -1268,7 +1279,12 @@ function sendWhatsAppReminder(id) {
   if (!cust) return;
 
   const cleanPhone = formatCleanPhone(cust.phone);
-  const slipText = buildFormattedSlipText(cust);
+  const nextDateVal = cust.connDate ? getNextMonthDateStr(cust.connDate) : (cust.dueDate || 'N/A');
+  let slipText = `Dear Customer\n${cust.name} (ID: ${cust.userId})\n`;
+  if (cust.status === 'Unpaid') {
+    slipText += `You have previous balance Rs. ${Number(cust.fee).toLocaleString()}, and\n`;
+  }
+  slipText += `Your Package will expire on ${fmtDate(nextDateVal)}`;
   const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(slipText)}`;
   window.open(whatsappUrl, '_blank');
 }
@@ -1415,8 +1431,8 @@ function exportCSV() {
 
   const rows = customers.map(c => [
     c.userId, c.name, c.fatherName || '', c.phone, c.cnic || '',
-    c.package, c.fee, c.connDate || '',
-    c.connDate ? getNextMonthDateStr(c.connDate) : (c.dueDate || ''),
+    c.package, c.fee, fmtDate(c.connDate || ''),
+    fmtDate(c.connDate ? getNextMonthDateStr(c.connDate) : (c.dueDate || '')),
     c.status, c.notes || ''
   ].map(field => `"${String(field).replace(/"/g, '""')}"`).join(','));
 
