@@ -169,6 +169,22 @@ body {
 
   <!-- Search & Status Filter Bar -->
   <section class="w-full bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+    <div class="flex items-center justify-center gap-3 mb-3 text-lg font-extrabold text-red-600">
+      <span>Expire in</span>
+      <select id="filterExpire" onchange="renderCustomers()" class="px-3 py-1.5 bg-white border-2 border-red-500 rounded-xl text-base font-extrabold text-slate-900 focus:outline-none">
+        <option value="All">All</option>
+        <option value="Expired">Expired</option>
+        <option value="0">Today</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="5">5</option>
+        <option value="7">7</option>
+        <option value="15">15</option>
+        <option value="30">30</option>
+      </select>
+      <span>Days</span>
+    </div>
     <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
       <div class="md:col-span-8 relative">
         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
@@ -265,12 +281,6 @@ body {
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Customer Name (نام) *</label>
           <input type="text" id="custName" required placeholder="e.g., Abdul Razzaq Soomro"
-                 class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Father / Guardian Name</label>
-          <input type="text" id="custFather" placeholder="e.g., Muhammad Bux"
                  class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
         </div>
 
@@ -515,7 +525,6 @@ const sampleCustomers = [
     id: 'cust_101',
     userId: 'ebone_zulfiqar01',
     name: 'Zulfiqar Ali Bhutto',
-    fatherName: 'Ghulam Murtaza',
     phone: '03003412589',
     cnic: '43203-1458963-1',
     package: '30 Mbps',
@@ -530,7 +539,6 @@ const sampleCustomers = [
     id: 'cust_102',
     userId: 'ebone_kamran_opf',
     name: 'Kamran Ahmed Chandio',
-    fatherName: 'Nisar Ahmed',
     phone: '03122666494',
     cnic: '43203-9854123-5',
     package: '50 Mbps',
@@ -545,7 +553,6 @@ const sampleCustomers = [
     id: 'cust_103',
     userId: 'ebone_saima_clinic',
     name: 'Dr. Saima Shaikh',
-    fatherName: 'Abdul Karim Shaikh',
     phone: '03337541290',
     cnic: '43203-6541239-2',
     package: '100 Mbps',
@@ -714,7 +721,6 @@ function toFirestoreDoc(c) {
       id: { stringValue: String(c.id || '') },
       userId: { stringValue: String(c.userId || '') },
       name: { stringValue: String(c.name || '') },
-      fatherName: { stringValue: String(c.fatherName || '') },
       phone: { stringValue: String(c.phone || '') },
       cnic: { stringValue: String(c.cnic || '') },
       package: { stringValue: String(c.package || '20 Mbps') },
@@ -737,7 +743,6 @@ function fromFirestoreDoc(docObj) {
     id: (f.id && f.id.stringValue) || docId,
     userId: (f.userId && f.userId.stringValue) || '',
     name: (f.name && f.name.stringValue) || '',
-    fatherName: (f.fatherName && f.fatherName.stringValue) || '',
     phone: (f.phone && f.phone.stringValue) || '',
     cnic: (f.cnic && f.cnic.stringValue) || '',
     package: (f.package && f.package.stringValue) || '20 Mbps',
@@ -811,6 +816,7 @@ async function deleteCustomerFromFirestore(id) {
 function renderCustomers() {
   const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
   const statusFilter = document.getElementById('filterStatus').value;
+  const expireFilter = document.getElementById('filterExpire').value;
 
   updateDashboardStats();
 
@@ -818,13 +824,28 @@ function renderCustomers() {
     const matchesSearch =
       (c.userId && c.userId.toLowerCase().includes(searchQuery)) ||
       (c.name && c.name.toLowerCase().includes(searchQuery)) ||
-      (c.fatherName && c.fatherName.toLowerCase().includes(searchQuery)) ||
       (c.phone && c.phone.toLowerCase().includes(searchQuery)) ||
       (c.cnic && c.cnic.toLowerCase().includes(searchQuery)) ||
       (c.package && c.package.toLowerCase().includes(searchQuery));
 
     const matchesStatus = statusFilter === 'All' || c.status === statusFilter;
-    return matchesSearch && matchesStatus;
+
+    // Expire-in-days filter
+    let matchesExpire = true;
+    if (expireFilter !== 'All') {
+      const nextStr = c.connDate ? getNextMonthDateStr(c.connDate) : (c.dueDate || '');
+      const m = String(nextStr).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) {
+        matchesExpire = false;
+      } else {
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const next = new Date(+m[1], +m[2] - 1, +m[3]);
+        const daysLeft = Math.round((next - today) / 86400000);
+        matchesExpire = expireFilter === 'Expired' ? daysLeft < 0 : (daysLeft >= 0 && daysLeft <= Number(expireFilter));
+      }
+    }
+    return matchesSearch && matchesStatus && matchesExpire;
   });
 
   document.getElementById('filteredCountBadge').textContent = `${filtered.length} record${filtered.length === 1 ? '' : 's'}`;
@@ -860,9 +881,7 @@ function renderCustomers() {
         </span>
       </td>
       <td class="py-3.5 px-4">
-        <div class="font-bold text-slate-800">${escapeHTML(cust.name)}</div>
-        ${cust.fatherName ? `<div class="text-xs text-slate-500">S/O: ${escapeHTML(cust.fatherName)}</div>` : ''}
-        ${cust.notes ? `<div class="text-[11px] text-slate-400 mt-0.5"><i class="fa-solid fa-note-sticky mr-1"></i>${escapeHTML(cust.notes)}</div>` : ''}
+        <div class="font-bold text-slate-800">${escapeHTML(cust.name)}</div>        ${cust.notes ? `<div class="text-[11px] text-slate-400 mt-0.5"><i class="fa-solid fa-note-sticky mr-1"></i>${escapeHTML(cust.notes)}</div>` : ''}
       </td>
       <td class="py-3.5 px-4 whitespace-nowrap">
         <div class="font-medium text-slate-700 flex items-center gap-1.5">
@@ -1000,7 +1019,6 @@ async function saveCustomer(event) {
     id: docId,
     userId: document.getElementById('custUserId').value.trim(),
     name: document.getElementById('custName').value.trim(),
-    fatherName: document.getElementById('custFather').value.trim(),
     phone: document.getElementById('custPhone').value.trim(),
     cnic: document.getElementById('custCnic').value.trim(),
     package: document.getElementById('custPackage').value,
@@ -1034,7 +1052,6 @@ function editCustomer(id) {
   document.getElementById('customerId').value = cust.id;
   document.getElementById('custUserId').value = cust.userId || '';
   document.getElementById('custName').value = cust.name || '';
-  document.getElementById('custFather').value = cust.fatherName || '';
   document.getElementById('custPhone').value = cust.phone || '';
   document.getElementById('custCnic').value = cust.cnic || '';
   document.getElementById('custPackage').value = cust.package || '20 Mbps';
@@ -1382,7 +1399,6 @@ function importJSON(event) {
               id: c.id || 'cust_' + Date.now() + '_' + idx,
               userId: c.userId || '',
               name: c.name || '',
-              fatherName: c.fatherName || '',
               phone: c.phone || '',
               cnic: c.cnic || '',
               package: c.package || '20 Mbps',
@@ -1420,12 +1436,12 @@ function exportCSV() {
   }
 
   const headers = [
-    'User ID', 'Name', 'Father/Guardian', 'Phone', 'CNIC',
+    'User ID', 'Name', 'Phone', 'CNIC',
     'Package', 'Monthly Fee (PKR)', 'Paid Date', 'Due/Next Date', 'Status', 'Notes'
   ];
 
   const rows = customers.map(c => [
-    c.userId, c.name, c.fatherName || '', c.phone, c.cnic || '',
+    c.userId, c.name, c.phone, c.cnic || '',
     c.package, c.fee, fmtDate(c.connDate || ''),
     fmtDate(c.connDate ? getNextMonthDateStr(c.connDate) : (c.dueDate || '')),
     c.status, c.notes || ''
